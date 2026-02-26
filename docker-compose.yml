@@ -1,0 +1,54 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      MYSQL_URL: ${MYSQL_URL:-jdbc:mysql://mysql:3306/cuisine?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
+      PGVECTOR_HOST: ${PGVECTOR_HOST:-pgvector}
+      PGVECTOR_PORT: ${PGVECTOR_PORT:-5432}
+      PGVECTOR_DB: ${PGVECTOR_DB:-ragpoc}
+      PGVECTOR_USER: ${PGVECTOR_USER:-postgres}
+      PGVECTOR_PASSWORD: ${PGVECTOR_PASSWORD:-}
+    depends_on:
+      - mysql
+      - pgvector
+      - ollama
+
+  mysql:
+    image: mysql:9.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-cuisine}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-admin}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  pgvector:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ragpoc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+    ports:
+      - "15432:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    dns:
+      - 8.8.8.8
+
+
+volumes:
+  mysql_data:
+  pgvector_data:
+  ollama_data:
